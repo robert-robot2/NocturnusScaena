@@ -1,0 +1,55 @@
+@inject SettingsService Config
+
+<main class="settings">
+    <h1>Nocturnus Scaena</h1>
+    <p>Wallpaper settings</p>
+
+    <label class="row">
+        <span>Animation</span>
+        <input type="checkbox" class="switch"
+               checked="@Config.Current.AnimationsEnabled"
+               @onchange="SetAnimations" />
+    </label>
+
+    <label class="row">
+        <span>Neon flicker</span>
+        <input type="checkbox" class="switch"
+               checked="@Config.Current.NeonFlicker"
+               @onchange="SetFlicker" />
+    </label>
+
+    <div class="row column">
+        <div class="head">
+            <span>Brightness</span>
+            <b>@Config.Current.Brightness%</b>
+        </div>
+        <input type="range" min="30" max="100"
+               value="@Config.Current.Brightness"
+               @oninput="PreviewBrightness"
+               @onchange="CommitBrightness" />
+    </div>
+
+    <footer>Changes apply instantly and are saved automatically.</footer>
+</main>
+
+@code {
+    private void SetAnimations(ChangeEventArgs e) =>
+        Config.Update(s => s.AnimationsEnabled = (bool)e.Value!);
+
+    private void SetFlicker(ChangeEventArgs e) =>
+        Config.Update(s => s.NeonFlicker = (bool)e.Value!);
+
+    // While the slider moves, update the wallpaper live without writing to disk.
+    private void PreviewBrightness(ChangeEventArgs e)
+    {
+        if (int.TryParse(e.Value?.ToString(), out var value))
+            Config.Update(s => s.Brightness = value, save: false);
+    }
+
+    // When the slider is released, save.
+    private void CommitBrightness(ChangeEventArgs e)
+    {
+        if (int.TryParse(e.Value?.ToString(), out var value))
+            Config.Update(s => s.Brightness = value, save: true);
+    }
+}

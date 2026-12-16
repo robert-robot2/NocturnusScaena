@@ -1,0 +1,78 @@
+@using System.Globalization
+@implements IDisposable
+@inject SettingsService Config
+
+<div class="scene @(Config.Current.AnimationsEnabled ? "" : "paused") @(Config.Current.NeonFlicker ? "" : "steady")">
+
+    <div class="sky"></div>
+
+    <div class="stars">
+        @foreach (var s in _stars)
+        {
+            <i class="star" style="left:@F(s.X)%; top:@F(s.Y)%; width:@F(s.Size)px; height:@F(s.Size)px; animation-duration:@F(s.Duration)s; animation-delay:-@F(s.Delay)s;"></i>
+        }
+    </div>
+
+    <div class="stage">
+        <img class="skyline" src="img/skyline.png" alt="" />
+        <img class="shimmer" src="img/skyline.png" alt="" />
+
+        @foreach (var g in _glows)
+        {
+            <span class="glow @g.Kind" style="left:@F(g.X / 19.2)%; top:@F(g.Y / 8.0)%; width:@F(g.Size / 19.2)%; --c:@g.Color; animation-duration:@F(g.Duration)s; animation-delay:-@F(g.Delay)s;"></span>
+        }
+    </div>
+
+    <div class="dim" style="opacity:@F(1 - Config.Current.Brightness / 100.0)"></div>
+</div>
+
+@code {
+    private record Star(double X, double Y, double Size, double Duration, double Delay);
+
+    // Positions (X, Y) and Size are in pixels of the 1920 x 800 skyline image.
+    private record Glow(double X, double Y, double Size, string Color, string Kind, double Duration, double Delay);
+
+    private readonly List<Star> _stars = new();
+
+    private static readonly Glow[] _glows =
+    [
+        new(342,  606,  95, "#ff3b5c", "flicker", 5.3, 1.1),
+        new(470,  670, 150, "#29ffd0", "pulse",   6.5, 2.0),
+        new(545,  708, 140, "#4dd2ff", "pulse",   7.5, 0.4),
+        new(890,  660,  95, "#ff5fb0", "flicker", 4.1, 3.2),
+        new(1148, 255, 170, "#7fe9ff", "pulse",   9.0, 1.7),
+        new(1262, 650,  95, "#38ff9a", "flicker", 6.1, 0.8),
+        new(1450, 692, 170, "#ff4fa3", "flicker", 7.3, 2.6),
+        new(1478, 515,  95, "#ff9a2e", "flicker", 3.7, 1.9),
+        new(1480,  73, 140, "#bfe8ff", "pulse",   8.0, 0.2),
+        new(1595, 685, 170, "#ff2d55", "pulse",   6.8, 3.9),
+        new(1650, 628, 105, "#ffffff", "flicker", 5.0, 0.5),
+        new(886,  160,  34, "#ff2020", "beacon",  3.0, 0.0),
+        new(1262, 125,  34, "#ff2020", "beacon",  3.4, 1.1),
+        new(1583, 172,  34, "#ff2020", "beacon",  2.8, 2.0),
+    ];
+
+    protected override void OnInitialized()
+    {
+        // Fixed seed so the star field looks the same on every start.
+        var rng = new Random(7);
+        for (var i = 0; i < 220; i++)
+        {
+            _stars.Add(new Star(
+                X: rng.NextDouble() * 100,
+                Y: rng.NextDouble() * 45,
+                Size: 1 + rng.NextDouble() * 1.6,
+                Duration: 2.5 + rng.NextDouble() * 4.5,
+                Delay: rng.NextDouble() * 7));
+        }
+
+        Config.Changed += OnSettingsChanged;
+    }
+
+    private void OnSettingsChanged() => _ = InvokeAsync(StateHasChanged);
+
+    public void Dispose() => Config.Changed -= OnSettingsChanged;
+
+    // Numbers in CSS must always use a dot, whatever the Windows region is.
+    private static string F(double value) => value.ToString("0.###", CultureInfo.InvariantCulture);
+}

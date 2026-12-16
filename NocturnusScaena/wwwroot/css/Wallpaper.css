@@ -1,0 +1,194 @@
+﻿html, body {
+    margin: 0;
+    height: 100%;
+    overflow: hidden;
+    background: #02030a;
+}
+
+#app {
+    height: 100%;
+}
+
+.scene {
+    position: fixed;
+    inset: 0;
+    overflow: hidden;
+}
+
+/* ---------- sky and stars (visible in the band above the skyline picture) ---------- */
+
+.sky {
+    position: absolute;
+    inset: 0;
+    background: linear-gradient(to bottom, #02030a 0%, #05060d 45%, #08090c 100%);
+}
+
+.stars {
+    position: absolute;
+    inset: 0;
+    animation: drift 240s ease-in-out infinite alternate;
+}
+
+.star {
+    position: absolute;
+    border-radius: 50%;
+    background: #cfe3ff;
+    box-shadow: 0 0 4px rgba(190, 215, 255, 0.8);
+    opacity: 0.1;
+    animation-name: twinkle;
+    animation-timing-function: ease-in-out;
+    animation-iteration-count: infinite;
+}
+
+@keyframes twinkle {
+    0%, 100% {
+        opacity: 0.08;
+    }
+
+    50% {
+        opacity: 0.95;
+    }
+}
+
+@keyframes drift {
+    from {
+        transform: translateX(-1.2%);
+    }
+
+    to {
+        transform: translateX(1.2%);
+    }
+}
+
+/* ---------- skyline picture ---------- */
+
+.stage {
+    position: absolute;
+    left: 0;
+    right: 0;
+    bottom: 0;
+    aspect-ratio: 1920 / 800;
+    transform-origin: 50% 100%;
+    animation: breathe 90s ease-in-out infinite alternate;
+}
+
+@keyframes breathe {
+    from {
+        transform: scale(1);
+    }
+
+    to {
+        transform: scale(1.04);
+    }
+}
+
+.skyline,
+.shimmer {
+    position: absolute;
+    inset: 0;
+    width: 100%;
+    height: 100%;
+    display: block;
+    /* The top edge of the picture fades into the CSS sky above it. */
+    -webkit-mask-image: linear-gradient(to bottom, transparent 0%, #000 14%);
+    mask-image: linear-gradient(to bottom, transparent 0%, #000 14%);
+}
+
+/* A brightened copy of the picture that fades in and out, so windows, signs and stars shimmer. */
+.shimmer {
+    mix-blend-mode: screen;
+    filter: contrast(2.4) brightness(0.7);
+    opacity: 0;
+    animation: shimmer 7s ease-in-out infinite;
+}
+
+@keyframes shimmer {
+    0%, 100% {
+        opacity: 0;
+    }
+
+    50% {
+        opacity: 0.5;
+    }
+}
+
+/* ---------- neon glows placed over the signs ---------- */
+
+.glow {
+    position: absolute;
+    aspect-ratio: 1;
+    transform: translate(-50%, -50%);
+    border-radius: 50%;
+    background: radial-gradient(circle, var(--c) 0%, transparent 65%);
+    mix-blend-mode: screen;
+    opacity: 0.7;
+    pointer-events: none;
+    animation-iteration-count: infinite;
+}
+
+    .glow.flicker {
+        animation-name: flicker;
+        animation-timing-function: linear;
+    }
+
+    .glow.pulse {
+        animation-name: pulse;
+        animation-timing-function: ease-in-out;
+    }
+
+    .glow.beacon {
+        animation-name: beacon;
+        animation-timing-function: linear;
+    }
+
+@keyframes flicker {
+    0%, 18%, 22%, 60%, 64%, 100% {
+        opacity: 0.85;
+    }
+
+    19%, 21% {
+        opacity: 0.1;
+    }
+
+    62% {
+        opacity: 0.35;
+    }
+}
+
+@keyframes pulse {
+    0%, 100% {
+        opacity: 0.25;
+    }
+
+    50% {
+        opacity: 0.85;
+    }
+}
+
+@keyframes beacon {
+    0%, 70%, 100% {
+        opacity: 0;
+    }
+
+    75%, 90% {
+        opacity: 1;
+    }
+}
+
+/* ---------- settings switches ---------- */
+
+.scene.steady .glow.flicker {
+    animation: none;
+    opacity: 0.6;
+}
+
+.scene.paused * {
+    animation-play-state: paused !important;
+}
+
+.dim {
+    position: absolute;
+    inset: 0;
+    background: #000;
+    pointer-events: none;
+}
