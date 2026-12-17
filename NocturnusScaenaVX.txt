@@ -1,0 +1,35 @@
+%AppData%\NocturnusScaena\desktop-diagnostics.txt
+
+
+Phase 4: Monitors and pausing
+
+Services/MonitorService.cs (one wallpaper window per screen)
+Services/PauseService.cs (pause when a fullscreen app or game runs)
+Windows/WallpaperWindow.xaml.cs (updated)
+Check: works on every monitor, and stops using the GPU when a game is fullscreen.
+
+Phase 5: Finishing
+
+Start with Windows (a setting)
+Cleanup on exit, so the desktop never keeps a stray window
+Optional: loading a different HTML wallpaper from a file
+
+
+
+
+❄️❄️❄️❄️❄️❄️❄️❄️❄️❄️❄️❄️
+❄️❄️❄️❄️❄️❄️❄️❄️❄️❄️❄️❄️❄️❄️❄️❄️❄️❄️❄️❄️❄️❄️❄️❄️
+❄️❄️❄️❄️❄️❄️❄️❄️❄️❄️❄️❄️❄️❄️❄️❄️❄️❄️❄️❄️❄️❄️❄️❄️
+❄️❄️
+
+
+❄️❄️❄️❄️❄️❄️❄️❄️❄️❄️❄️❄️
+❄️❄️❄️❄️❄️❄️❄️❄️❄️❄️❄️❄️❄️❄️❄️❄️❄️❄️❄️❄️❄️❄️❄️❄️
+❄️❄️❄️❄️❄️❄️❄️❄️❄️❄️❄️❄️❄️❄️❄️❄️❄️❄️❄️❄️❄️❄️❄️❄️
+❄️❄️
+
+
+❄️❄️❄️❄️❄️❄️❄️❄️❄️❄️❄️❄️
+❄️❄️❄️❄️❄️❄️❄️❄️❄️❄️❄️❄️❄️❄️❄️❄️❄️❄️❄️❄️❄️❄️❄️❄️
+❄️❄️❄️❄️❄️❄️❄️❄️❄️❄️❄️❄️❄️❄️❄️❄️❄️❄️❄️❄️❄️❄️❄️❄️
+❄️❄️

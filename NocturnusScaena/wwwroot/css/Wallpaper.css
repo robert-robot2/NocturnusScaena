@@ -192,3 +192,50 @@
     background: #000;
     pointer-events: none;
 }
+
+#taskbar-glow {
+    position: fixed;
+    left: 0;
+    bottom: 42px;
+    pointer-events: none;
+    opacity: var(--brightness, 0.9);
+}
+
+    /* soft light rising from the bar: grows upward and fades in, then shrinks back and fades out */
+    #taskbar-glow .halo {
+        transform-box: fill-box;
+        transform-origin: 50% 100%;
+        animation: tb-halo 5s ease-in-out infinite;
+    }
+
+    /* the neon-tube bloom swells and eases with it */
+    #taskbar-glow .bloom {
+        animation: tb-bloom 5s ease-in-out infinite;
+    }
+
+    #taskbar-glow.paused,
+    #taskbar-glow.paused * {
+        animation-play-state: paused !important;
+    }
+
+@keyframes tb-halo {
+    0%, 100% {
+        opacity: 0.35;
+        transform: scaleY(0.55);
+    }
+
+    50% {
+        opacity: 1;
+        transform: scaleY(1);
+    }
+}
+
+@keyframes tb-bloom {
+    0%, 100% {
+        opacity: 0.55;
+    }
+
+    50% {
+        opacity: 1;
+    }
+}
