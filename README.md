@@ -7,7 +7,8 @@
 Animated skyline. Twinkling stars. Flickering signs. Clickable desktop icons.
 Pair it with **Windhawk** for a glowing, see-through taskbar.
 
-![Nocturnus Scaena desktop with glowing taskbar](docs/screenshots/desktop-1.png)
+<img width="1920" height="1080" alt="Screenshot 2026-12-16 214129" src="https://github.com/user-attachments/assets/df8ed8f1-4c34-4dfd-b33e-4194a42fe1f7" />
+
 
 </div>
 
@@ -23,8 +24,8 @@ Nocturnus Scaena is a live wallpaper app. It renders a web-based scene behind yo
 - **Red aircraft beacons** blinking on the tallest towers
 - **Taskbar glow** that rises off the taskbar edge and fades in and out
 - **Settings window** with an Animation toggle, a Neon flicker toggle and a Brightness slider (changes apply instantly and save automatically)
+<img width="840" height="471" alt="Screenshot 2026-12-16 214644" src="https://github.com/user-attachments/assets/00ed78b4-9530-4a00-8f71-1b1931510f8f" />
 
-![Nocturnus Scaena close-up of the skyline and taskbar](docs/screenshots/desktop-2.png)
 
 ---
 
