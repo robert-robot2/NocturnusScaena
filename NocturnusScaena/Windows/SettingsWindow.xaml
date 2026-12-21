@@ -4,7 +4,8 @@
         xmlns:blazor="clr-namespace:Microsoft.AspNetCore.Components.WebView.Wpf;assembly=Microsoft.AspNetCore.Components.WebView.Wpf"
         xmlns:pages="clr-namespace:NocturnusScaena.Pages"
         Title="Nocturnus Scaena - Settings"
-        Width="420" Height="440"
+        Icon="pack://application:,,,/Assets/NocturnusScaena.ico"
+        Width="420" Height="490"
         ResizeMode="CanMinimize"
         WindowStartupLocation="CenterScreen"
         Background="#0b0d1f">

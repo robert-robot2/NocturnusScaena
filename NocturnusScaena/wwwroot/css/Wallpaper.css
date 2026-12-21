@@ -1,4 +1,4 @@
-﻿html, body {
+html, body {
     margin: 0;
     height: 100%;
     overflow: hidden;
@@ -23,11 +23,48 @@
     background: linear-gradient(to bottom, #02030a 0%, #05060d 45%, #08090c 100%);
 }
 
-.stars {
+/* The star field and the cloud layer are each a track twice as wide as the screen.
+   It holds two copies of one picture side by side and slides left by exactly one copy,
+   so the loop never shows a seam. Sliding a layer uses almost no GPU. */
+.stars,
+.clouds {
     position: absolute;
-    inset: 0;
-    animation: drift 240s ease-in-out infinite alternate;
+    top: 0;
+    left: 0;
+    width: 200%;
+    height: 100%;
+    pointer-events: none;
+    will-change: transform;
+    animation-name: pan;
+    animation-timing-function: linear;
+    animation-iteration-count: infinite;
 }
+
+.stars {
+    animation-duration: 600s;
+}
+
+/* Clouds are closer than the stars, so they move faster. */
+.clouds {
+    animation-duration: 260s;
+}
+
+    .stars > img.tile,
+    .clouds > img.tile {
+        position: absolute;
+        top: 0;
+        width: 50%;
+        height: auto;
+        display: block;
+    }
+
+    .tile.a {
+        left: 0;
+    }
+
+    .tile.b {
+        left: 50%;
+    }
 
 .star {
     position: absolute;
@@ -50,13 +87,13 @@
     }
 }
 
-@keyframes drift {
+@keyframes pan {
     from {
-        transform: translateX(-1.2%);
+        transform: translateX(0);
     }
 
     to {
-        transform: translateX(1.2%);
+        transform: translateX(-50%);
     }
 }
 

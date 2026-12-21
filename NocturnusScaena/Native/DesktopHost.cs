@@ -1,4 +1,4 @@
-﻿using System.Runtime.InteropServices;
+using System.Runtime.InteropServices;
 
 namespace NocturnusScaena.Native;
 
@@ -14,14 +14,20 @@ public static class DesktopHost
     private const long WS_POPUP = 0x80000000L;
     private const long WS_VISIBLE = 0x10000000L;
     private const int SW_SHOW = 5;
-    private const int SM_CXSCREEN = 0;
-    private const int SM_CYSCREEN = 1;
+    private const int SM_CXSMICON = 49;
     private const uint SPI_SETDESKWALLPAPER = 0x0014;
     private const uint SPIF_SENDWININICHANGE = 0x0002;
 
     private delegate bool EnumWindowsProc(IntPtr hWnd, IntPtr lParam);
 
-    public static void AttachToDesktop(IntPtr window)
+    [StructLayout(LayoutKind.Sequential)]
+    private struct POINT { public int X; public int Y; }
+
+    /// <summary>Width and height Windows wants for a tray icon at the current scaling.</summary>
+    public static int SmallIconSize => GetSystemMetrics(SM_CXSMICON);
+
+    /// <summary>Puts the window behind the desktop icons and covers the given monitor.</summary>
+    public static void AttachToDesktop(IntPtr window, MonitorInfo monitor)
     {
         IntPtr parent = FindDesktopParent();
 
@@ -32,11 +38,20 @@ public static class DesktopHost
 
         SetParent(window, parent);
 
-        // Primary monitor only for now. Multi-monitor comes in Phase 4.
-        int width = GetSystemMetrics(SM_CXSCREEN);
-        int height = GetSystemMetrics(SM_CYSCREEN);
-        MoveWindow(window, 0, 0, width, height, true);
+        Place(window, monitor);
         ShowWindow(window, SW_SHOW);
+    }
+
+    /// <summary>Moves and resizes an attached window so it covers the given monitor.</summary>
+    public static void Place(IntPtr window, MonitorInfo monitor)
+    {
+        // Monitor positions are screen coordinates. A child window needs them
+        // relative to its parent, which matters when a monitor sits left of or above the primary.
+        var origin = new POINT { X = monitor.X, Y = monitor.Y };
+        IntPtr parent = GetParent(window);
+        if (parent != IntPtr.Zero) ScreenToClient(parent, ref origin);
+
+        MoveWindow(window, origin.X, origin.Y, monitor.Width, monitor.Height, true);
     }
 
     /// <summary>
@@ -90,6 +105,12 @@ public static class DesktopHost
 
     [DllImport("user32.dll", SetLastError = true)]
     private static extern IntPtr SetParent(IntPtr child, IntPtr newParent);
+
+    [DllImport("user32.dll")]
+    private static extern IntPtr GetParent(IntPtr window);
+
+    [DllImport("user32.dll")]
+    private static extern bool ScreenToClient(IntPtr window, ref POINT point);
 
     [DllImport("user32.dll", EntryPoint = "GetWindowLongPtrW", SetLastError = true)]
     private static extern IntPtr GetWindowLongPtr(IntPtr hWnd, int index);

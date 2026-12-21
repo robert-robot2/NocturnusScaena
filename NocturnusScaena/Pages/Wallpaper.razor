@@ -1,16 +1,32 @@
 @using System.Globalization
 @implements IDisposable
 @inject SettingsService Config
+@inject PauseService Pause
 
-<div class="scene @(Config.Current.AnimationsEnabled ? "" : "paused") @(Config.Current.NeonFlicker ? "" : "steady")">
+@{
+    // Frozen = the Animation switch is off, the tray pause is on, or a game covers this monitor.
+    var frozen = !Config.Current.AnimationsEnabled || Pause.IsFrozen(MonitorId);
+}
+
+<div class="scene @(frozen ? "paused" : "") @(Config.Current.NeonFlicker ? "" : "steady")">
 
     <div class="sky"></div>
 
     <div class="stars">
-        @foreach (var s in _stars)
+        <img class="tile a" src="img/stars-tile.png" alt="" />
+        <img class="tile b" src="img/stars-tile.png" alt="" />
+        @foreach (var offset in _trackHalves)
         {
-            <i class="star" style="left:@F(s.X)%; top:@F(s.Y)%; width:@F(s.Size)px; height:@F(s.Size)px; animation-duration:@F(s.Duration)s; animation-delay:-@F(s.Delay)s;"></i>
+            @foreach (var s in _stars)
+            {
+                <i class="star" style="left:@F(offset + s.X / 2)%; top:@F(s.Y)%; width:@F(s.Size)px; height:@F(s.Size)px; animation-duration:@F(s.Duration)s; animation-delay:-@F(s.Delay)s;"></i>
+            }
         }
+    </div>
+
+    <div class="clouds">
+        <img class="tile a" src="img/clouds-tile.png" alt="" />
+        <img class="tile b" src="img/clouds-tile.png" alt="" />
     </div>
 
     <div class="stage">
@@ -29,7 +45,7 @@
 
 
 <svg id="taskbar-glow" xmlns="http://www.w3.org/2000/svg"
-     class="@(Config.Current.AnimationsEnabled ? "" : "paused")"
+     class="@(frozen ? "paused" : "")"
      style="--brightness:@F(Config.Current.Brightness / 100.0)"
      width="100%" height="90" preserveAspectRatio="none">
     <defs>
@@ -69,12 +85,18 @@
 </svg>
 
 @code {
+    // Set by WallpaperWindow so each monitor's page knows which monitor it belongs to.
+    [Parameter] public string MonitorId { get; set; } = "";
+
     private record Star(double X, double Y, double Size, double Duration, double Delay);
 
     // Positions (X, Y) and Size are in pixels of the 1920 x 800 skyline image.
     private record Glow(double X, double Y, double Size, string Color, string Kind, double Duration, double Delay);
 
     private readonly List<Star> _stars = new();
+
+    // The star track is two screens wide. The same stars sit in both halves so the loop has no seam.
+    private static readonly double[] _trackHalves = { 0, 50 };
 
     private static readonly Glow[] _glows =
     [
@@ -97,8 +119,9 @@
     protected override void OnInitialized()
     {
         // Fixed seed so the star field looks the same on every start.
+        // 110 twinkling stars, drawn once per half of the track (220 elements, same as before).
         var rng = new Random(7);
-        for (var i = 0; i < 220; i++)
+        for (var i = 0; i < 110; i++)
         {
             _stars.Add(new Star(
                 X: rng.NextDouble() * 100,
@@ -108,12 +131,17 @@
                 Delay: rng.NextDouble() * 7));
         }
 
-        Config.Changed += OnSettingsChanged;
+        Config.Changed += OnStateChanged;
+        Pause.Changed += OnStateChanged;
     }
 
-    private void OnSettingsChanged() => _ = InvokeAsync(StateHasChanged);
+    private void OnStateChanged() => _ = InvokeAsync(StateHasChanged);
 
-    public void Dispose() => Config.Changed -= OnSettingsChanged;
+    public void Dispose()
+    {
+        Config.Changed -= OnStateChanged;
+        Pause.Changed -= OnStateChanged;
+    }
 
     // Numbers in CSS must always use a dot, whatever the Windows region is.
     private static string F(double value) => value.ToString("0.###", CultureInfo.InvariantCulture);

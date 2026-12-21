@@ -18,6 +18,13 @@
                @onchange="SetFlicker" />
     </label>
 
+    <label class="row">
+        <span>Pause when a game is fullscreen</span>
+        <input type="checkbox" class="switch"
+               checked="@Config.Current.PauseOnFullscreen"
+               @onchange="SetPauseOnFullscreen" />
+    </label>
+
     <div class="row column">
         <div class="head">
             <span>Brightness</span>
@@ -38,6 +45,9 @@
 
     private void SetFlicker(ChangeEventArgs e) =>
         Config.Update(s => s.NeonFlicker = (bool)e.Value!);
+
+    private void SetPauseOnFullscreen(ChangeEventArgs e) =>
+        Config.Update(s => s.PauseOnFullscreen = (bool)e.Value!);
 
     // While the slider moves, update the wallpaper live without writing to disk.
     private void PreviewBrightness(ChangeEventArgs e)

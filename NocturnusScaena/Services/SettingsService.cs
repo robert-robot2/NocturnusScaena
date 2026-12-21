@@ -1,4 +1,4 @@
-﻿using System.IO;
+using System.IO;
 using System.Text.Json;
 
 namespace NocturnusScaena.Services;
@@ -8,6 +8,7 @@ public class AppSettings
     public bool AnimationsEnabled { get; set; } = true;
     public bool NeonFlicker { get; set; } = true;
     public int Brightness { get; set; } = 100; // percent, 30 to 100
+    public bool PauseOnFullscreen { get; set; } = true;
 }
 
 /// <summary>

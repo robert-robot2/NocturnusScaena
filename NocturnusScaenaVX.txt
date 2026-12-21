@@ -1,19 +1,40 @@
 %AppData%\NocturnusScaena\desktop-diagnostics.txt
 
 
-Phase 4: Monitors and pausing
+
+Phase : Icons
+
+Phase : Three Layer Png Desktop 
+
+Phase : Stars Move, Cloud Texture moves
+
+Phase : Day Night Toggle, Requires 3 Opaque building renders so bg can be dynamic with horizon effects
+
+Phase : Fog Layer travels Through 3 layer png
+
+Phase : SpaceShips, Birds require sa few animated srpte sheets can fly around in city through the 3 layer pngs
+
+Phase : Cleanupo building Lighting Make rects spheres etc different timing toggles for red light beacon, building signs is aesthetic polish, add windows turning off and on in buildigs at night with long timers liek peope waking up going to sleep. daytime lights/ night time light windows color variance. will provide a marked png for example.
+
+Phase : Monitors and pausing
 
 Services/MonitorService.cs (one wallpaper window per screen)
 Services/PauseService.cs (pause when a fullscreen app or game runs)
 Windows/WallpaperWindow.xaml.cs (updated)
 Check: works on every monitor, and stops using the GPU when a game is fullscreen.
 
-Phase 5: Finishing
+Phase : Upgrade Paramter Windows For all Toggles
+
+Phase : Cleanup
 
 Start with Windows (a setting)
 Cleanup on exit, so the desktop never keeps a stray window
 Optional: loading a different HTML wallpaper from a file
 
+
+Phase:
+
+Hide Show layers and over which layer or under
 
 
 

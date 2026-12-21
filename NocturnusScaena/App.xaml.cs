@@ -1,4 +1,4 @@
-﻿using System.Windows;
+using System.Windows;
 using System.Windows.Controls;
 using Hardcodet.Wpf.TaskbarNotification;
 using Microsoft.Extensions.DependencyInjection;
@@ -10,11 +10,12 @@ namespace NocturnusScaena;
 
 public partial class App : Application
 {
-    // Shared service container. Both Blazor views (wallpaper and settings) use it,
-    // so they share the same SettingsService instance.
+    // Shared service container. Every Blazor view (wallpapers and settings) uses it,
+    // so they all share the same SettingsService and PauseService instances.
     public static IServiceProvider Services { get; private set; } = null!;
 
-    private WallpaperWindow? _wallpaperWindow;
+    private PauseService? _pause;
+    private MonitorService? _monitors;
     private SettingsWindow? _settingsWindow;
     private TaskbarIcon? _trayIcon;
 
@@ -22,13 +23,22 @@ public partial class App : Application
     {
         base.OnStartup(e);
 
+        // Wallpaper windows come and go when monitors change. The app must only
+        // end when the user picks Quit, never because the last window closed.
+        ShutdownMode = ShutdownMode.OnExplicitShutdown;
+
         var services = new ServiceCollection();
         services.AddWpfBlazorWebView();
         services.AddSingleton<SettingsService>();
+        services.AddSingleton<PauseService>();
+        services.AddSingleton<MonitorService>();
         Services = services.BuildServiceProvider();
 
-        _wallpaperWindow = new WallpaperWindow();
-        _wallpaperWindow.Show();
+        _pause = Services.GetRequiredService<PauseService>();
+        _pause.Start();
+
+        _monitors = Services.GetRequiredService<MonitorService>();
+        _monitors.Start();
 
         CreateTrayIcon();
     }
@@ -38,20 +48,28 @@ public partial class App : Application
         var settingsItem = new MenuItem { Header = "Settings" };
         settingsItem.Click += (_, _) => ShowSettings();
 
+        var pauseItem = new MenuItem { Header = "Pause wallpaper", IsCheckable = true };
+        pauseItem.Checked += (_, _) => _pause!.ManualPause = true;
+        pauseItem.Unchecked += (_, _) => _pause!.ManualPause = false;
+
         var quitItem = new MenuItem { Header = "Quit" };
         quitItem.Click += (_, _) => Shutdown();
 
         var menu = new ContextMenu();
         menu.Items.Add(settingsItem);
+        menu.Items.Add(pauseItem);
         menu.Items.Add(new Separator());
         menu.Items.Add(quitItem);
 
-        using var iconStream = GetResourceStream(new Uri("pack://application:,,,/Assets/tray.ico")).Stream;
+        // Ask for the size the tray really uses, so Windows picks the matching
+        // hand-tuned picture from the .ico instead of shrinking a big one.
+        int size = DesktopHost.SmallIconSize;
+        using var iconStream = GetResourceStream(new Uri("pack://application:,,,/Assets/NocturnusScaena.ico")).Stream;
 
         _trayIcon = new TaskbarIcon
         {
             ToolTipText = "Nocturnus Scaena",
-            Icon = new System.Drawing.Icon(iconStream),
+            Icon = new System.Drawing.Icon(iconStream, new System.Drawing.Size(size, size)),
             ContextMenu = menu
         };
         _trayIcon.TrayMouseDoubleClick += (_, _) => ShowSettings();
@@ -75,6 +93,9 @@ public partial class App : Application
 
     protected override void OnExit(ExitEventArgs e)
     {
+        // Close every wallpaper window first so the desktop never keeps a stray one.
+        _monitors?.Dispose();
+        _pause?.Dispose();
         _trayIcon?.Dispose();
         DesktopHost.RefreshWallpaper();
         base.OnExit(e);
