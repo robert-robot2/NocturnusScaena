@@ -24,10 +24,13 @@
         }
     </div>
 
-    <div class="clouds">
-        <img class="tile a" src="img/clouds-tile.png" alt="" />
-        <img class="tile b" src="img/clouds-tile.png" alt="" />
-    </div>
+    @if (Config.Current.CloudsEnabled)
+    {
+        <div class="clouds">
+            <img class="tile a" src="img/clouds-tile.png" alt="" />
+            <img class="tile b" src="img/clouds-tile.png" alt="" />
+        </div>
+    }
 
     <div class="stage">
         <img class="skyline" src="img/skyline.png" alt="" />
@@ -38,6 +41,20 @@
             <span class="glow @g.Kind" style="left:@F(g.X / 19.2)%; top:@F(g.Y / 8.0)%; width:@F(g.Size / 19.2)%; --c:@g.Color; animation-duration:@F(g.Duration)s; animation-delay:-@F(g.Delay)s;"></span>
         }
     </div>
+
+    @if (Config.Current.FogEnabled)
+    {
+        <div class="fog-wrap" style="--fog:@F(Config.Current.FogDensity / 100.0)">
+            <div class="fog far">
+                <img class="a" src="img/fog-far.png" alt="" />
+                <img class="b" src="img/fog-far.png" alt="" />
+            </div>
+            <div class="fog near">
+                <img class="a" src="img/fog-near.png" alt="" />
+                <img class="b" src="img/fog-near.png" alt="" />
+            </div>
+        </div>
+    }
 
     <div class="dim" style="opacity:@F(1 - Config.Current.Brightness / 100.0)"></div>
 </div>

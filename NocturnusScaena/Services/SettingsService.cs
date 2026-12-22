@@ -9,6 +9,10 @@ public class AppSettings
     public bool NeonFlicker { get; set; } = true;
     public int Brightness { get; set; } = 100; // percent, 30 to 100
     public bool PauseOnFullscreen { get; set; } = true;
+    public bool CloudsEnabled { get; set; } = true;
+    public bool FogEnabled { get; set; } = true;
+    public int FogDensity { get; set; } = 70; // percent, 10 to 100
+    public bool StartWithWindows { get; set; } = false;
 }
 
 /// <summary>
@@ -39,6 +43,7 @@ public class SettingsService
     {
         change(Current);
         Current.Brightness = Math.Clamp(Current.Brightness, 30, 100);
+        Current.FogDensity = Math.Clamp(Current.FogDensity, 10, 100);
 
         if (save) Save();
         Changed?.Invoke();

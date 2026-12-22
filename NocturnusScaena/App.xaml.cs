@@ -27,12 +27,19 @@ public partial class App : Application
         // end when the user picks Quit, never because the last window closed.
         ShutdownMode = ShutdownMode.OnExplicitShutdown;
 
+        // Started by Windows at sign-in: give Explorer up to 30 seconds to build the desktop.
+        if (e.Args.Contains(StartupService.AutostartFlag))
+            DesktopHost.WaitForShell(30_000);
+
         var services = new ServiceCollection();
         services.AddWpfBlazorWebView();
         services.AddSingleton<SettingsService>();
         services.AddSingleton<PauseService>();
         services.AddSingleton<MonitorService>();
         Services = services.BuildServiceProvider();
+
+        // Keeps the start-with-Windows entry pointing at this exe, even if the app was moved.
+        StartupService.Apply(Services.GetRequiredService<SettingsService>().Current.StartWithWindows);
 
         _pause = Services.GetRequiredService<PauseService>();
         _pause.Start();

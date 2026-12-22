@@ -19,10 +19,43 @@
     </label>
 
     <label class="row">
+        <span>Clouds</span>
+        <input type="checkbox" class="switch"
+               checked="@Config.Current.CloudsEnabled"
+               @onchange="SetClouds" />
+    </label>
+
+    <label class="row">
+        <span>Ground fog</span>
+        <input type="checkbox" class="switch"
+               checked="@Config.Current.FogEnabled"
+               @onchange="SetFog" />
+    </label>
+
+    <div class="row column">
+        <div class="head">
+            <span>Fog density</span>
+            <b>@Config.Current.FogDensity%</b>
+        </div>
+        <input type="range" min="10" max="100"
+               value="@Config.Current.FogDensity"
+               disabled="@(!Config.Current.FogEnabled)"
+               @oninput="PreviewFogDensity"
+               @onchange="CommitFogDensity" />
+    </div>
+
+    <label class="row">
         <span>Pause when a game is fullscreen</span>
         <input type="checkbox" class="switch"
                checked="@Config.Current.PauseOnFullscreen"
                @onchange="SetPauseOnFullscreen" />
+    </label>
+
+    <label class="row">
+        <span>Start with Windows</span>
+        <input type="checkbox" class="switch"
+               checked="@Config.Current.StartWithWindows"
+               @onchange="SetStartWithWindows" />
     </label>
 
     <div class="row column">
@@ -46,20 +79,45 @@
     private void SetFlicker(ChangeEventArgs e) =>
         Config.Update(s => s.NeonFlicker = (bool)e.Value!);
 
+    private void SetClouds(ChangeEventArgs e) =>
+        Config.Update(s => s.CloudsEnabled = (bool)e.Value!);
+
+    private void SetFog(ChangeEventArgs e) =>
+        Config.Update(s => s.FogEnabled = (bool)e.Value!);
+
     private void SetPauseOnFullscreen(ChangeEventArgs e) =>
         Config.Update(s => s.PauseOnFullscreen = (bool)e.Value!);
 
-    // While the slider moves, update the wallpaper live without writing to disk.
+    private void SetStartWithWindows(ChangeEventArgs e)
+    {
+        var enabled = (bool)e.Value!;
+        Config.Update(s => s.StartWithWindows = enabled);
+        StartupService.Apply(enabled);
+    }
+
+    // While a slider moves, update the wallpaper live without writing to disk.
     private void PreviewBrightness(ChangeEventArgs e)
     {
         if (int.TryParse(e.Value?.ToString(), out var value))
             Config.Update(s => s.Brightness = value, save: false);
     }
 
-    // When the slider is released, save.
+    // When a slider is released, save.
     private void CommitBrightness(ChangeEventArgs e)
     {
         if (int.TryParse(e.Value?.ToString(), out var value))
             Config.Update(s => s.Brightness = value, save: true);
+    }
+
+    private void PreviewFogDensity(ChangeEventArgs e)
+    {
+        if (int.TryParse(e.Value?.ToString(), out var value))
+            Config.Update(s => s.FogDensity = value, save: false);
+    }
+
+    private void CommitFogDensity(ChangeEventArgs e)
+    {
+        if (int.TryParse(e.Value?.ToString(), out var value))
+            Config.Update(s => s.FogDensity = value, save: true);
     }
 }

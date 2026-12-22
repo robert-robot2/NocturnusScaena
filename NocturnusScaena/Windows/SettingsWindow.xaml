@@ -5,7 +5,7 @@
         xmlns:pages="clr-namespace:NocturnusScaena.Pages"
         Title="Nocturnus Scaena - Settings"
         Icon="pack://application:,,,/Assets/NocturnusScaena.ico"
-        Width="420" Height="490"
+        Width="420" Height="720"
         ResizeMode="CanMinimize"
         WindowStartupLocation="CenterScreen"
         Background="#0b0d1f">

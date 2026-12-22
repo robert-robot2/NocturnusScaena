@@ -26,6 +26,24 @@ public static class DesktopHost
     /// <summary>Width and height Windows wants for a tray icon at the current scaling.</summary>
     public static int SmallIconSize => GetSystemMetrics(SM_CXSMICON);
 
+    /// <summary>
+    /// When the app starts at sign-in, Explorer may not have built the desktop yet.
+    /// Waits until the desktop and taskbar windows exist, or until the timeout.
+    /// </summary>
+    public static bool WaitForShell(int timeoutMs)
+    {
+        long until = Environment.TickCount64 + timeoutMs;
+        while (Environment.TickCount64 < until)
+        {
+            if (FindWindow("Progman", null) != IntPtr.Zero &&
+                FindWindow("Shell_TrayWnd", null) != IntPtr.Zero)
+                return true;
+
+            Thread.Sleep(500);
+        }
+        return false;
+    }
+
     /// <summary>Puts the window behind the desktop icons and covers the given monitor.</summary>
     public static void AttachToDesktop(IntPtr window, MonitorInfo monitor)
     {
