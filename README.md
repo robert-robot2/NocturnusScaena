@@ -7,8 +7,7 @@
 Animated skyline. Twinkling stars. Flickering signs. Clickable desktop icons.
 Pair it with **Windhawk** for a glowing, see-through taskbar.
 Background Courtesy Of Star Trek: Strange New Worlds Not to be Sold Just as Test Example.
-<img width="1920" height="1080" alt="image" src="https://github.com/user-attachments/assets/33668bbb-5b58-4db7-aae7-9a4b508cd09a" />
-
+<img width="1920" height="1080" alt="image" src="https://github.com/user-attachments/assets/19c2bdd1-e59d-464b-bf38-e3c00fd479e4" />
 
 </div>
 
